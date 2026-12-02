@@ -82,13 +82,13 @@ FROM alpine:3.24
 
 ARG PHP_INI_DIR=/etc/php83
 
-# Refresh the package index and take any already-published security fix for openssl (libssl3/
-# libcrypto3) and zlib ahead of installing everything else. The alpine:3.24 base layer is a point-in-time
-# snapshot; apk update/upgrade pulls whatever Alpine's v3.24 stable branch has published since,
-# independent of when that base layer was last pulled (zlib 1.3.2-r0 in the base layer carries
-# CVE-2026-85091, fixed in 1.3.2-r1). Targeted (not a blanket `apk upgrade`) to keep the rest of the
-# image's package versions reproducible.
-RUN apk update && apk upgrade --no-cache libssl3 libcrypto3 zlib
+# Refresh the package index and take every fix Alpine's v3.24 stable branch has already published, ahead of
+# installing everything else. The alpine:3.24 base layer is a point-in-time snapshot, so a package that is
+# already in it stays behind unless it is upgraded here (zlib 1.3.2-r0: CVE-2026-85091; OpenSSL 3.5.9-r1 and
+# busybox 1.37.0-r31 in the 2026-11-30 images). A full upgrade, as in the other images: the build-date tag, not
+# frozen package versions, is what identifies a build.
+# hadolint ignore=DL3017
+RUN apk update && apk upgrade --no-cache
 
 # Runtime libraries for what PHP links against (the counterparts of the -dev packages above; libgcc is
 # needed by opcache.so). The PHP extension list is in the php-build stage.

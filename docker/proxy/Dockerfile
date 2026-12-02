@@ -50,6 +50,7 @@ RUN sh ./configure \
 FROM alpine:3.24
 
 # fping: ICMP checks run through the proxy (see docker/server/Dockerfile for the NET_RAW requirement).
+# hadolint ignore=DL3017
 RUN apk add --no-cache \
 		sqlite-libs \
 		pcre \
@@ -62,8 +63,8 @@ RUN apk add --no-cache \
 		fping \
 		tzdata \
 		ca-certificates \
-	&& apk upgrade --no-cache zlib
-# ^ the base layer already ships zlib 1.3.2-r0 (CVE-2026-85091, fixed in 1.3.2-r1); see docker/server/Dockerfile.
+	&& apk upgrade --no-cache
+# ^ full upgrade, not just zlib: the base layer is a point-in-time snapshot; see docker/server/Dockerfile.
 
 # Same UID/GID 1997 convention as the other 3 images (see docker/server/Dockerfile).
 RUN addgroup -g 1997 -S zabbix \
