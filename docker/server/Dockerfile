@@ -65,6 +65,7 @@ FROM alpine:3.24
 # and marks the item unsupported when it is missing. Alpine's package carries cap_net_raw, so it works as the zabbix
 # user once the container is allowed NET_RAW (compose.yml adds it: Docker's default capabilities include it, Podman's
 # do not).
+# hadolint ignore=DL3017
 RUN apk add --no-cache \
 		mariadb-connector-c \
 		pcre \
@@ -78,9 +79,11 @@ RUN apk add --no-cache \
 		tzdata \
 		ca-certificates \
 		su-exec \
-	&& apk upgrade --no-cache zlib
-# ^ the base layer already ships zlib 1.3.2-r0 (CVE-2026-85091, fixed in 1.3.2-r1), so the add above leaves
-# it alone; upgrading just that package keeps the rest of the versions reproducible. Same in the other images.
+	&& apk upgrade --no-cache
+# ^ the base layer is a point-in-time snapshot: a package that is already in it (zlib, openssl, busybox, ...) is
+# left alone by the add above and can sit behind fixes Alpine has already published (zlib 1.3.2-r0, CVE-2026-85091;
+# OpenSSL 3.5.9-r1 and busybox 1.37.0-r31 in the 2026-11-30 images). A full upgrade takes every published fix on
+# each build; the build-date tag, not frozen package versions, is what identifies a build. Same in the other images.
 
 # UID 1997 / GID 1995, as in the official zabbix/zabbix-server-mysql image (not 101: that collides with
 # nginx's own group in the web image).
