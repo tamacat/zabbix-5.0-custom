@@ -47,7 +47,9 @@ PINNED="$(sed -n 's/^ARG PHP_VERSION=\([0-9][0-9.]*\)$/\1/p' "${DOCKERFILE}" | h
 [ -n "${PINNED}" ] || fail "no 'ARG PHP_VERSION=X.Y.Z' in ${DOCKERFILE}"
 SERIES="${PINNED%.*}"
 
-RESPONSE="$(curl -fsSL "${RELEASES_URL}?json&version=${SERIES}")" \
+# php.net answers this URL with max-age=2592000 (30 days), so the same URL can keep returning the previous
+# release after a new one is out. A value that changes on every run gets an uncached answer.
+RESPONSE="$(curl -fsSL "${RELEASES_URL}?json&version=${SERIES}&nocache=$(date +%s)")" \
 	|| fail "could not fetch the PHP release information (${RELEASES_URL})"
 LATEST="$(printf '%s' "${RESPONSE}" | "${PY}" -c 'import json,sys; print(json.load(sys.stdin)["version"])')" \
 	|| fail "could not read the release information (no version for the ${SERIES} series)"
